@@ -40,10 +40,32 @@ const Discount = styled.div`
 `;
 import React from "react";
 import { formatCurrency } from "../../utils/helpers";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { deleteCabin } from "../../services/apiCabins";
+import toast from "react-hot-toast";
 
 export default function CabinRow({ cabin }) {
-  const { name, maxCapacity, regularPrice, discount, descriptioin, image } =
-    cabin;
+  const {
+    id: cabinId,
+    name,
+    maxCapacity,
+    regularPrice,
+    discount,
+    descriptioin,
+    image,
+  } = cabin;
+  const queryClient = useQueryClient(); //删除时，网页ui不会刷新，调用invalidateQueries来刷新
+  // 数据被usequery管理时，通过useMutation来修改，删除等操作
+  const { isLoading: isDeleting, mutate } = useMutation({
+    mutationFn: deleteCabin,
+    onSuccess: () => {
+      toast.success("cabins successfully deleted");
+      queryClient.invalidateQueries({
+        queryKey: ["cabin"],
+      });
+    },
+    onError: (err) => toast.error(err.message),
+  });
   return (
     <TableRow>
       <Img src={image} />
@@ -51,6 +73,9 @@ export default function CabinRow({ cabin }) {
       <div>Fits up tp {maxCapacity} guests</div>
       <Price>{formatCurrency(regularPrice)}</Price>
       <Discount>{formatCurrency(discount)}</Discount>
+      <button onClick={() => mutate(cabinId)} disabled={isDeleting}>
+        delete
+      </button>
     </TableRow>
   );
 }

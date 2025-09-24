@@ -29,6 +29,7 @@ import { getCabins } from "../../services/apiCabins";
 import CabinRow from "../../features/cabins/CabinRow";
 import Spinner from "../../ui/Spinner";
 export default function CabinTable() {
+  // query对服务器数据管理
   const {
     isLoading,
     data: cabins,
