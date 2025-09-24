@@ -38,3 +38,19 @@ const Discount = styled.div`
   font-weight: 500;
   color: var(--color-green-700);
 `;
+import React from "react";
+import { formatCurrency } from "../../utils/helpers";
+
+export default function CabinRow({ cabin }) {
+  const { name, maxCapacity, regularPrice, discount, descriptioin, image } =
+    cabin;
+  return (
+    <TableRow>
+      <Img src={image} />
+      <Cabin>{name}</Cabin>
+      <div>Fits up tp {maxCapacity} guests</div>
+      <Price>{formatCurrency(regularPrice)}</Price>
+      <Discount>{formatCurrency(discount)}</Discount>
+    </TableRow>
+  );
+}
