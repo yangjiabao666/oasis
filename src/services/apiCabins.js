@@ -18,3 +18,16 @@ export async function deleteCabin(id) {
   }
   return data;
 }
+
+//新增小屋
+export async function addCabin(newCabin) {
+  const { data, error } = await supabase
+    .from("cabins")
+    .insert([newCabin])
+    .select();
+  if (error) {
+    console.error(error);
+    throw new Error("Cabins could not be created");
+  }
+  return data;
+}

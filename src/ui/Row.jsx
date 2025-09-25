@@ -16,6 +16,6 @@ const Row = styled.div`
     `}
 `;
 Row.defaultProps = {
-  type: "vertical",
+  type: "virtical",
 };
 export default Row;
