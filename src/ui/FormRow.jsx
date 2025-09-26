@@ -1,6 +1,6 @@
 import React from "react";
 import styled from "styled-components";
-const StyleFormRow = styled.div`
+const StyleFormRow = styled.div.attrs({ type: "file" })`
   display: grid;
   align-items: center;
   grid-template-columns: 24rem 1fr 1.2fr;

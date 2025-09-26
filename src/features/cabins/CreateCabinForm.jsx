@@ -33,13 +33,12 @@ function CreateCabinForm() {
       reset();
     },
     onError: (err) => {
-      // 2. 修复错误提示：使用实际错误信息（err.message）
       toast.error(err.message || "Failed to create cabin");
     },
   });
 
   function onSubmit(data) {
-    mutate(data);
+    mutate({ ...data, image: data.image[0] });
   }
 
   function onValidationError(errors) {
@@ -81,7 +80,6 @@ function CreateCabinForm() {
           id="regularPrice"
           {...register("regularPrice", {
             required: "Price is required",
-            min: { value: 0, message: "Price can't be negative" },
           })}
         />
       </FormRow>
@@ -91,12 +89,7 @@ function CreateCabinForm() {
           type="number"
           id="discount"
           defaultValue={0}
-          {...register("discount", {
-            validate: (value) =>
-              value >= getValues().regularPrice ||
-              "Discount should be less than regular price",
-            min: { value: 0, message: "Discount can't be negative" },
-          })}
+          {...register("discount")}
         />
       </FormRow>
 
@@ -115,7 +108,12 @@ function CreateCabinForm() {
       </FormRow>
 
       <FormRow label="Cabin photo" id="image" error={errors?.image?.message}>
-        <FileInput id="image" accept="image/*" {...register("image")} />
+        <FileInput
+          id="image"
+          accept="image/*"
+          {...register("image")}
+          type="file"
+        />
       </FormRow>
 
       <FormRow>
