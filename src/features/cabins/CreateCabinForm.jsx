@@ -1,156 +1,146 @@
-import styled from "styled-components";
+import { useForm } from "react-hook-form";
 
 import Input from "../../ui/Input";
 import Form from "../../ui/Form";
 import Button from "../../ui/Button";
 import FileInput from "../../ui/FileInput";
 import Textarea from "../../ui/Textarea";
-import { useForm } from "react-hook-form";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { addCabin } from "../../services/apiCabins";
-import toast from "react-hot-toast";
 import FormRow from "../../ui/FormRow";
-import { id } from "date-fns/locale";
 
-// 1. 定义Error组件（用于显示表单验证错误）
-const Error = styled.span`
-  color: var(--color-red-500);
-  font-size: 1.4rem;
-  margin-top: 0.4rem;
-`;
+import { useCreateCabin } from "./useCreateCabin";
+import { useEditCabin } from "./useEditCabin";
 
 function CreateCabinForm({ cabinToEdit = {} }) {
-  // 创建时caintoEdit为空，要设置默认值
-  const { id: editId, ...editValues } = cabinToEdit;
+  const { isCreating, createCabin } = useCreateCabin();
+  const { isEditing, editCabin } = useEditCabin();
+  const isWorking = isCreating || isEditing;
 
-  const idEditSession = Boolean(editId);
-  const queryClient = useQueryClient();
+  const { id: editId, ...editValues } = cabinToEdit;
+  const isEditSession = Boolean(editId);
+
   const { register, handleSubmit, reset, getValues, formState } = useForm({
-    defaultValues: idEditSession ? editValues : {},
+    defaultValues: isEditSession ? editValues : {},
   });
   const { errors } = formState;
 
-  const { mutate: CreateCabin, isLoading: isCreating } = useMutation({
-    mutationFn: addCabin,
-    onSuccess: () => {
-      toast.success("New cabin successfully created");
-      queryClient.invalidateQueries({
-        queryKey: ["cabin"],
-      });
-      reset();
-    },
-    onError: (err) => {
-      toast.error(err.message || "Failed to create cabin");
-    },
-  });
-  const { mutate: EditCain, isLoading: isEditing } = useMutation({
-    mutationFn: ({ newCabinData, id }) => addCabin(newCabinData, id),
-    onSuccess: () => {
-      toast.success("cabin successfully edited");
-      queryClient.invalidateQueries({
-        queryKey: ["cabin"],
-      });
-      reset();
-    },
-    onError: (err) => {
-      toast.error(err.message || "Failed to Edit cabin");
-    },
-  });
-  const isWorking = isEditing || isCreating;
-
   function onSubmit(data) {
     const image = typeof data.image === "string" ? data.image : data.image[0];
-    if (idEditSession) {
-      // 确保 editId 是字符串或数字
-      EditCain({ newCabinData: { ...data, image }, id: editId });
-    } else {
-      CreateCabin({ ...data, image: image });
-    }
+
+    if (isEditSession)
+      editCabin(
+        { newCabinData: { ...data, image }, id: editId },
+        {
+          onSuccess: (data) => {
+            reset();
+          },
+        }
+      );
+    else
+      createCabin(
+        { ...data, image: image },
+        {
+          onSuccess: (data) => {
+            reset();
+          },
+        }
+      );
   }
 
-  function onValidationError(errors) {
-    console.log("Form validation errors:", errors);
+  function onError(errors) {
+    // console.log(errors);
   }
 
   return (
-    <Form onSubmit={handleSubmit(onSubmit, onValidationError)}>
-      <FormRow label="Cabin name" id="name" error={errors?.name?.message}>
+    <Form onSubmit={handleSubmit(onSubmit, onError)}>
+      <FormRow label="Cabin name" error={errors?.name?.message}>
         <Input
           type="text"
           id="name"
-          {...register("name", { required: "not allow empty" })}
+          disabled={isWorking}
+          {...register("name", {
+            required: "This field is required",
+          })}
         />
       </FormRow>
 
-      <FormRow
-        label="Maximum capacity"
-        id="maxCapacity"
-        error={errors?.maxCapacity?.message}
-      >
+      <FormRow label="Maximum capacity" error={errors?.maxCapacity?.message}>
         <Input
           type="number"
           id="maxCapacity"
+          disabled={isWorking}
           {...register("maxCapacity", {
-            required: "Capacity is required",
-            min: { value: 1, message: "Minimum 1 person" },
+            required: "This field is required",
+            min: {
+              value: 1,
+              message: "Capacity should be at least 1",
+            },
           })}
         />
       </FormRow>
 
-      <FormRow
-        label="Regular price"
-        id="regularPrice"
-        error={errors?.regularPrice?.message}
-      >
+      <FormRow label="Regular price" error={errors?.regularPrice?.message}>
         <Input
           type="number"
           id="regularPrice"
+          disabled={isWorking}
           {...register("regularPrice", {
-            required: "Price is required",
+            required: "This field is required",
+            min: {
+              value: 1,
+              message: "Capacity should be at least 1",
+            },
           })}
         />
       </FormRow>
 
-      <FormRow label="Discount" id="discount" error={errors?.discount?.message}>
+      <FormRow label="Discount" error={errors?.discount?.message}>
         <Input
           type="number"
           id="discount"
+          disabled={isWorking}
           defaultValue={0}
-          {...register("discount")}
+          {...register("discount", {
+            required: "This field is required",
+            validate: (value) =>
+              value <= getValues().regularPrice ||
+              "Discount should be less than regular price",
+          })}
         />
       </FormRow>
 
       <FormRow
         label="Description for website"
-        id="description"
         error={errors?.description?.message}
       >
         <Textarea
+          type="number"
           id="description"
           defaultValue=""
+          disabled={isWorking}
           {...register("description", {
-            required: "Description is required",
+            required: "This field is required",
           })}
         />
       </FormRow>
 
-      <FormRow label="Cabin photo" id="image" error={errors?.image?.message}>
+      <FormRow label="Cabin photo">
         <FileInput
           id="image"
           accept="image/*"
-          {...register("image", {
-            required: idEditSession ? false : "This file is require",
-          })}
           type="file"
+          {...register("image", {
+            required: isEditSession ? false : "This field is required",
+          })}
         />
       </FormRow>
 
       <FormRow>
+        {/* type is an HTML attribute! */}
         <Button variation="secondary" type="reset">
           Cancel
         </Button>
-        <Button type="submit" disabled={isWorking}>
-          {idEditSession ? "Edit" : "Create Cabin"}
+        <Button disabled={isWorking}>
+          {isEditSession ? "Edit cabin" : "Create new cabin"}
         </Button>
       </FormRow>
     </Form>

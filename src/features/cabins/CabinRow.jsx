@@ -44,7 +44,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteCabin } from "../../services/apiCabins";
 import toast from "react-hot-toast";
 import CreateCabinForm from "./CreateCabinForm";
-import Cabins from "../../pages/Cabins";
 
 export default function CabinRow({ cabin }) {
   const {
@@ -56,6 +55,8 @@ export default function CabinRow({ cabin }) {
     descriptioin,
     image,
   } = cabin;
+  console.log(cabin);
+
   const queryClient = useQueryClient(); //删除时，网页ui不会刷新，调用invalidateQueries来刷新
   // 数据被usequery管理时，通过useMutation来修改，删除等操作
   const { isLoading: isDeleting, mutate } = useMutation({
