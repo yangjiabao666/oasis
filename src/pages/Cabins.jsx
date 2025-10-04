@@ -4,8 +4,8 @@ import Row from "../ui/Row";
 import CabinTable from "../features/cabins/CabinTable";
 import Button from "../ui/Button";
 import CreateCabinFrom from "../features/cabins/CreateCabinForm";
+import AddCabin from "../features/cabins/AddCabin";
 function Cabins() {
-  const [showFrom, setShowForm] = useState(false);
   return (
     <>
       <Row type="horizontal">
@@ -14,10 +14,7 @@ function Cabins() {
       </Row>
       <Row type="virtical">
         <CabinTable />
-        <Button onClick={() => setShowForm((show) => !show)}>
-          Add new cabin
-        </Button>
-        {showFrom && <CreateCabinFrom />}
+        <AddCabin />
       </Row>
     </>
   );
