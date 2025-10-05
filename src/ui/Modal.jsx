@@ -1,10 +1,11 @@
-import { useContext } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { useState } from "react";
 import { cloneElement } from "react";
 import { createContext } from "react";
 import { createPortal } from "react-dom";
 import { HiXMark } from "react-icons/hi2";
 import styled from "styled-components";
+import { useOutsideClick } from "../hooks/useOutsideCLick";
 const StyledModal = styled.div`
   position: fixed;
   top: 50%;
@@ -75,13 +76,14 @@ function Open({ children, opens: opensWindowName }) {
 }
 function Window({ children, name, onClose }) {
   const { openName, close } = useContext(ModalContext);
+  const ref = useOutsideClick(close);
 
   if (name !== openName) return null;
 
   return createPortal(
     //createPortal渲染到指定位置，避免样式冲突和显示问题
     <Overlay>
-      <StyledModal>
+      <StyledModal ref={ref}>
         <Button onClick={onClose}>
           <HiXMark />
         </Button>
