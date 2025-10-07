@@ -1,14 +1,5 @@
 import styled from "styled-components";
 
-const Table = styled.div`
-  border: 1px solid var(--color-grey-200);
-
-  font-size: 1.4rem;
-  background-color: var(--color-grey-0);
-  border-radius: 7px;
-  overflow: hidden;
-`;
-
 const TableHeader = styled.header`
   display: grid;
   grid-template-columns: 0.6fr 1.8fr 2.2fr 1fr 1fr 1fr;
@@ -28,6 +19,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getCabins } from "../../services/apiCabins";
 import CabinRow from "../../features/cabins/CabinRow";
 import Spinner from "../../ui/Spinner";
+import Table from "../../ui/Table";
 export default function CabinTable() {
   // query对服务器数据管理
   const {
@@ -41,15 +33,15 @@ export default function CabinTable() {
   if (isLoading) return <Spinner />;
   return (
     //role 正确识别和解读页面元素的语义
-    <Table role="table">
-      <TableHeader role="row">
+    <Table columns=" 0.6fr 1.8fr 2.2fr 1fr 1fr 1fr">
+      <Table.Header>
         <div></div>
         <div>Cabin</div>
         <div>Capacity</div>
         <div>Price</div>
         <div>discount</div>
         <div></div>
-      </TableHeader>
+      </Table.Header>
       {cabins.map((cabin) => (
         <CabinRow cabin={cabin} key={cabin.id} />
       ))}

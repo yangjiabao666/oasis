@@ -1,17 +1,5 @@
 import styled from "styled-components";
 
-const TableRow = styled.div`
-  display: grid;
-  grid-template-columns: 0.6fr 1.8fr 2.2fr 1fr 1fr 1fr;
-  column-gap: 2.4rem;
-  align-items: center;
-  padding: 1.4rem 2.4rem;
-
-  &:not(:last-child) {
-    border-bottom: 1px solid var(--color-grey-100);
-  }
-`;
-
 const Img = styled.img`
   display: block;
   width: 6.4rem;
@@ -47,6 +35,7 @@ import CreateCabinForm from "./CreateCabinForm";
 import { HiPencil, HiTrash } from "react-icons/hi";
 import Modal from "../../ui/Modal";
 import ConfirmDelete from "../../ui/ConfirmDelete";
+import Table from "../../ui/Table";
 export default function CabinRow({ cabin }) {
   const {
     id: cabinId,
@@ -57,8 +46,6 @@ export default function CabinRow({ cabin }) {
     descriptioin,
     image,
   } = cabin;
-  console.log(cabin);
-
   const queryClient = useQueryClient(); //删除时，网页ui不会刷新，调用invalidateQueries来刷新
   // 数据被usequery管理时，通过useMutation来修改，删除等操作
   const { isLoading: isDeleting, mutate } = useMutation({
@@ -74,7 +61,7 @@ export default function CabinRow({ cabin }) {
 
   return (
     <>
-      <TableRow>
+      <Table.Row>
         <Img src={image} />
         <Cabin>{name}</Cabin>
         <div>Fits up tp {maxCapacity} guests</div>
@@ -104,7 +91,7 @@ export default function CabinRow({ cabin }) {
             </Modal.Window>
           </Modal>
         </div>
-      </TableRow>
+      </Table.Row>
     </>
   );
 }
