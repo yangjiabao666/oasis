@@ -84,7 +84,7 @@ function Window({ children, name, onClose }) {
     //createPortal渲染到指定位置，避免样式冲突和显示问题
     <Overlay>
       <StyledModal ref={ref}>
-        <Button onClick={onClose}>
+        <Button onClick={onClose || close}>
           <HiXMark />
         </Button>
         {/* 直接给 children 添加 onClick 是无效的，是不可变的（创建后就不能修改属性）。
