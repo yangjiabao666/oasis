@@ -33,3 +33,24 @@ const FilterButton = styled.button`
     color: var(--color-brand-50);
   }
 `;
+import { useSearchParams } from "react-router-dom";
+
+export default function Filter({ filterField, options }) {
+  const [searchParams, setSearParams] = useSearchParams();
+  function handleClick(value) {
+    searchParams.set(filterField, value);
+    setSearParams(searchParams);
+  }
+  return (
+    <StyledFilter>
+      {options.map((option) => (
+        <FilterButton
+          key={option.value}
+          onClick={() => handleClick(option.value)}
+        >
+          {option.label}
+        </FilterButton>
+      ))}
+    </StyledFilter>
+  );
+}

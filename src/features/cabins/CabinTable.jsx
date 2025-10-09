@@ -20,7 +20,9 @@ import { getCabins } from "../../services/apiCabins";
 import CabinRow from "../../features/cabins/CabinRow";
 import Spinner from "../../ui/Spinner";
 import Table from "../../ui/Table";
+import { useSearchParams } from "react-router-dom";
 export default function CabinTable() {
+  const [searchParams] = useSearchParams();
   // query对服务器数据管理
   const {
     isLoading,
@@ -30,7 +32,18 @@ export default function CabinTable() {
     queryKey: ["cabin"],
     queryFn: getCabins,
   });
+
   if (isLoading) return <Spinner />;
+
+  const FilterValue = searchParams.get("discount") || "all";
+  let filteredCabins;
+  if (FilterValue === "all") {
+    filteredCabins = cabins;
+  } else if (FilterValue === "no-discount") {
+    filteredCabins = cabins.filter((cabin) => cabin.discount === 0);
+  } else if (FilterValue === "with-discount") {
+    filteredCabins = cabins.filter((cabin) => cabin.discount > 0);
+  }
   return (
     //role 正确识别和解读页面元素的语义
     <Table columns=" 0.6fr 1.8fr 2.2fr 1fr 1fr 1fr">
@@ -43,7 +56,7 @@ export default function CabinTable() {
         <div></div>
       </Table.Header>
       <Table.Body
-        data={cabins}
+        data={filteredCabins}
         render={(cabin) => <CabinRow cabin={cabin} key={cabin.id} />}
       />
     </Table>
