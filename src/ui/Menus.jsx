@@ -60,3 +60,8 @@ const StyledButton = styled.button`
     transition: all 0.3s;
   }
 `;
+import React from "react";
+
+export default function Menus() {
+  return <StyledMenu></StyledMenu>;
+}

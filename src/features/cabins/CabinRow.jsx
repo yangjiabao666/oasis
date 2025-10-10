@@ -82,7 +82,7 @@ export default function CabinRow({ cabin }) {
                 <HiTrash />
               </button>
             </Modal.Open>
-            <Modal.Window opens="delte">
+            <Modal.Window name="delete">
               <ConfirmDelete
                 resourceName="cabins"
                 disabled={isDeleting}
