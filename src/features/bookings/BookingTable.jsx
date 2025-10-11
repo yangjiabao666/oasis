@@ -5,9 +5,10 @@ import Empty from "../../ui/Empty";
 import Spinner from "../../ui/Spinner";
 import { useBookings } from "./useBookings";
 function BookingTable() {
-  const { bookings, isLoading } = useBookings();
+  const { bookings, isLoading, error } = useBookings();
   if (isLoading) return <Spinner />;
-  if (!bookings.length) return <Empty />;
+  if (error) return <div>error</div>;
+  if (bookings.length === 0) return <Empty />;
   return (
     <Table columns="0.6fr 2fr 2.4fr 1.4fr 1fr 3.2rem">
       <Table.Header>
