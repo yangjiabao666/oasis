@@ -55,3 +55,49 @@ const PaginationButton = styled.button`
     color: var(--color-brand-50);
   }
 `;
+import React from "react";
+import { HiChevronLeft, HiChevronRight } from "react-icons/hi";
+import { useSearchParams } from "react-router-dom";
+import { PAGE_SIZE } from "../utils/constant";
+export default function Pagination({ count }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const currengePage = !searchParams.get("page")
+    ? 1
+    : Number(searchParams.get("page"));
+  const PageCount = Math.ceil(count / PAGE_SIZE);
+  function prevPage() {
+    const prev = currengePage === 1 ? currengePage : currengePage - 1;
+    searchParams.set("page", prev);
+    setSearchParams(searchParams);
+  }
+  function nextPage() {
+    const next = currengePage === PageCount ? currengePage : currengePage + 1;
+    searchParams.set("page", next);
+    setSearchParams(searchParams);
+  }
+  // if (currengePage <= 1) return null;
+  return (
+    <StyledPagination>
+      <P>
+        Showing <span>{(currengePage - 1) * PAGE_SIZE + 1}</span> to{" "}
+        <span>
+          {currengePage === PageCount ? count : currengePage * PAGE_SIZE}
+        </span>{" "}
+        of <span>{count}</span> results
+      </P>
+      <Buttons>
+        <PaginationButton onClick={prevPage} disabled={currengePage === 1}>
+          <HiChevronLeft />
+          <span>Previous</span>
+        </PaginationButton>
+        <PaginationButton
+          onClick={nextPage}
+          disabled={currengePage === PageCount}
+        >
+          <span>Next</span>
+          <HiChevronRight />
+        </PaginationButton>
+      </Buttons>
+    </StyledPagination>
+  );
+}
