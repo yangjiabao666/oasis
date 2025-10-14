@@ -6,9 +6,13 @@ import Heading from "../../ui/Heading";
 import ButtonGroup from "../../ui/ButtonGroup";
 import Button from "../../ui/Button";
 import ButtonText from "../../ui/ButtonText";
-
+import Spinner from "../../ui/Spinner";
 import { useMoveBack } from "../../hooks/useMoveBack";
-
+import { useBooking } from "../bookings/useBooking";
+import { useEffect, useState } from "react";
+import CheackBox from "../../ui/Checkbox";
+import { formatCurrency } from "../../utils/helpers";
+import useCheckin from "./useCheckin";
 const Box = styled.div`
   /* Box */
   background-color: var(--color-grey-0);
@@ -18,10 +22,13 @@ const Box = styled.div`
 `;
 
 function CheckinBooking() {
+  const [confirmPaid, setComfirmPaid] = useState(false);
+  const { booking, isLoading } = useBooking();
+  const { Checkin } = useCheckin();
+  useEffect(() => setComfirmPaid(booking?.isPaid ?? false), [booking]);
   const moveBack = useMoveBack();
 
-  const booking = {};
-
+  if (isLoading) return <Spinner />;
   const {
     id: bookingId,
     guests,
@@ -31,7 +38,10 @@ function CheckinBooking() {
     numNights,
   } = booking;
 
-  function handleCheckin() {}
+  function handleCheckin() {
+    if (!confirmPaid) return;
+    Checkin(bookingId);
+  }
 
   return (
     <>
@@ -41,9 +51,21 @@ function CheckinBooking() {
       </Row>
 
       <BookingDataBox booking={booking} />
-
+      <Box>
+        <CheackBox
+          checked={confirmPaid}
+          onChange={() => setComfirmPaid((confirm) => !confirm)}
+          disabled={confirmPaid}
+          id="confirm"
+        >
+          I comfirm that {guests.fullName} has paid the total price{" "}
+          {formatCurrency(totalPrice)}
+        </CheackBox>
+      </Box>
       <ButtonGroup>
-        <Button onClick={handleCheckin}>Check in booking #{bookingId}</Button>
+        <Button onClick={handleCheckin} disabled={!confirmPaid}>
+          Check in booking #{bookingId}
+        </Button>
         <Button variation="secondary" onClick={moveBack}>
           Back
         </Button>

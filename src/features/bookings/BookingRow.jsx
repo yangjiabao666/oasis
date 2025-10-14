@@ -92,6 +92,11 @@ function BookingRow({
           >
             see details
           </Menus.Button>
+          {status === "unconfirmed" && (
+            <Menus.Button onClick={() => navigate(`/checkin/${bookingId}`)}>
+              check in
+            </Menus.Button>
+          )}
         </Menus.List>
       </Menus.Menu>
     </Table.Row>
