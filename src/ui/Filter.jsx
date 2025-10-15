@@ -39,6 +39,7 @@ export default function Filter({ filterField, options }) {
   const [searchParams, setSearParams] = useSearchParams();
   function handleClick(value) {
     searchParams.set(filterField, value);
+    if (searchParams.get("page")) searchParams.set("page", 1);
     setSearParams(searchParams);
   }
   return (

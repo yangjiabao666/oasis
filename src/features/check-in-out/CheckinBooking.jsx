@@ -24,6 +24,7 @@ const Box = styled.div`
 function CheckinBooking() {
   const [confirmPaid, setComfirmPaid] = useState(false);
   const { booking, isLoading } = useBooking();
+
   const { Checkin } = useCheckin();
   useEffect(() => setComfirmPaid(booking?.isPaid ?? false), [booking]);
   const moveBack = useMoveBack();
@@ -37,7 +38,7 @@ function CheckinBooking() {
     hasBreakfast,
     numNights,
   } = booking;
-
+  console.log(booking);
   function handleCheckin() {
     if (!confirmPaid) return;
     Checkin(bookingId);

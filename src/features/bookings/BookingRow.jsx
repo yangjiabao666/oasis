@@ -7,9 +7,10 @@ import Table from "../../ui/Table";
 import { formatCurrency } from "../../utils/helpers";
 import { formatDistanceFromNow } from "../../utils/helpers";
 import Menus from "../../ui/Menus";
-import { HiEye } from "react-icons/hi2";
+import { HiArrowUpOnSquare, HiEye } from "react-icons/hi2";
 import { useNavigate } from "react-router-dom";
-
+import { HiArrowCircleDown } from "react-icons/hi";
+import { useCheckout } from "../check-in-out/useCheckout";
 const Cabin = styled.div`
   font-size: 1.6rem;
   font-weight: 600;
@@ -51,6 +52,7 @@ function BookingRow({
     cabins: { name: cabinName },
   },
 }) {
+  const { Checkout, isCheckingout } = useCheckout();
   const navigate = useNavigate();
   const statusToTagName = {
     unconfirmed: "blue",
@@ -95,6 +97,15 @@ function BookingRow({
           {status === "unconfirmed" && (
             <Menus.Button onClick={() => navigate(`/checkin/${bookingId}`)}>
               check in
+            </Menus.Button>
+          )}
+          {status === "checked-in" && (
+            <Menus.Button
+              icon={<HiArrowUpOnSquare />}
+              disabled={isCheckingout}
+              onClick={() => Checkout(bookingId)}
+            >
+              check out
             </Menus.Button>
           )}
         </Menus.List>
